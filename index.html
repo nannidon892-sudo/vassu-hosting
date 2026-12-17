@@ -1,33 +1,79 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VASSU HOSTING</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <title>VASSU HOSTING</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand"><span class="logo">V</span><div><b>VASSU</b><small>HOSTING</small></div></div>
-    <div class="nav-label">MAIN MENU</div>
-    <nav id="nav">
-      <button class="active" data-page="Dashboard">▦ <span>Dashboard</span></button>
-      <button data-page="My Servers">▣ <span>My Servers</span></button>
-      <button data-page="Files">▤ <span>Files</span></button>
-      <button data-page="Console">⌘ <span>Console</span></button>
-      <button data-page="Modes">◈ <span>Modes</span></button>
-      <button data-page="Backups">◷ <span>Backups</span></button>
-      <button data-page="Plugins">⌘ <span>Plugins</span></button>
-      <button data-page="Players">♙ <span>Players</span></button>
-      <button data-page="Sub Users">♧ <span>Sub Users</span></button>
-      <button data-page="Settings">⚙ <span>Settings</span></button>
-    </nav>
-    <div class="sidebar-foot">FREE STARTER PANEL<br><span>Backend connection required</span></div>
-  </aside>
-  <main class="main">
-    <header><div><small class="eyebrow">CONTROL PANEL</small><h1 id="page-title">Dashboard</h1></div><div class="user"><span class="dot"></span> Demo Account</div></header>
-    <section id="content"></section>
-    <footer>VASSU HOSTING · Starter UI · Not connected to a live Minecraft server</footer>
-  </main>
-</div>
-<script src="app.js"></script>
-</body></html>
+  <div id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark">V</div>
+      <p class="eyebrow">MINECRAFT SERVER PANEL</p>
+      <h1>VASSU <span>HOSTING</span></h1>
+      <p class="muted">Your server. Your world.</p>
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active" type="button">Login</button>
+        <button id="signupTab" class="tab" type="button">Create account</button>
+      </div>
+      <form id="authForm">
+        <label id="nameLabel" class="hidden" for="fullName">Your name</label>
+        <input id="fullName" class="hidden" autocomplete="name" placeholder="Enter your name">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" minlength="6" required>
+        <button id="submitAuth" class="primary full" type="submit">Login</button>
+      </form>
+      <p id="authMessage" class="message" role="status"></p>
+      <p class="demo-note">Preview mode: this is a front-end demo. Real accounts and secure password authentication are not connected yet.</p>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="mini-mark">V</span><b>VASSU <i>HOSTING</i></b></div>
+      <div class="side-label">PANEL</div>
+      <nav id="sideNav">
+        <button class="nav-item active" data-page="Overview">▦ <span>Overview</span></button>
+        <button class="nav-item" data-page="My Servers">▣ <span>My Servers</span></button>
+        <button class="nav-item" data-page="Files">▤ <span>Files</span></button>
+        <button class="nav-item" data-page="Console">⌘ <span>Console</span></button>
+        <button class="nav-item" data-page="Software">◈ <span>Software & Modes</span></button>
+        <button class="nav-item" data-page="Backups">◷ <span>Backups</span></button>
+        <button class="nav-item" data-page="Plugins">✧ <span>Plugins</span></button>
+        <button class="nav-item" data-page="Players">♙ <span>Players</span></button>
+        <button class="nav-item" data-page="Sub Users">♧ <span>Sub Users</span></button>
+        <button class="nav-item" data-page="Settings">⚙ <span>Settings</span></button>
+      </nav>
+      <button id="logoutBtn" class="logout">↪ Log out</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="menu-btn" aria-label="Toggle menu">☰</button>
+        <div><p class="eyebrow">WELCOME TO YOUR PANEL</p><h2 id="pageTitle">Overview</h2></div>
+        <div class="profile"><span class="avatar" id="avatar">U</span><span id="profileName">User</span></div>
+      </header>
+
+      <section id="pageContent">
+        <div class="welcome-card">
+          <div><p class="eyebrow">VASSU HOSTING</p><h1>Manage your Minecraft world.</h1><p class="muted">Your hosting control panel starts here.</p></div>
+          <div class="cube">◆</div>
+        </div>
+        <div class="stats">
+          <article class="stat-card"><span>MY SERVERS</span><strong>0</strong><small>No servers created</small></article>
+          <article class="stat-card"><span>RAM ALLOCATION</span><strong>0 GB</strong><small>Demo panel</small></article>
+          <article class="stat-card"><span>ACCOUNT STATUS</span><strong class="online-text">Active</strong><small>Preview account</small></article>
+        </div>
+        <div class="section-head"><div><h3>My Servers</h3><p class="muted">Your Minecraft servers will appear here.</p></div><button class="primary" data-action="create">+ Create server</button></div>
+        <div class="empty-state"><div class="empty-icon">▣</div><h3>No servers yet</h3><p class="muted">Server provisioning is not connected in this preview.</p><button class="outline" data-action="create">Create your first server</button></div>
+        <div class="notice">Demo panel only · No Minecraft server is running or being created yet.</div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

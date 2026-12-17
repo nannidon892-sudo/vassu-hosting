@@ -1,21 +1,81 @@
-const content=document.getElementById('content');
-const pages={
-'Dashboard':()=>`<div class="grid">
-<div class="card"><small>Total Servers</small><div class="big">0</div><small>No servers created</small></div>
-<div class="card"><small>RAM Plan Target</small><div class="big blue">6 GB</div><small>Per server target · capacity not provisioned</small></div>
-<div class="card"><small>Account Status</small><div class="big">Demo</div><small>Backend not connected</small></div></div>
-<div class="section"><h2>Welcome to VASSU HOSTING</h2><p class="muted">Your Minecraft hosting control panel starter interface is ready. Connect a secure backend and a Linux hosting node before creating real servers.</p><div class="notice">This is a frontend demo. Buttons and pages do not control a real Minecraft server yet.</div></div>
-<div class="section"><h2>Quick actions</h2><div class="actions"><button class="btn" onclick="go('My Servers')">View servers</button><button class="btn secondary" onclick="go('Files')">Open file manager</button><button class="btn secondary" onclick="go('Backups')">Manage backups</button></div></div>`,
-'My Servers':()=>`<div class="section"><h2>Your servers</h2><p class="muted">No servers have been provisioned.</p><button class="btn" onclick="alert('Server creation requires backend + available node RAM.')">＋ Create server</button></div>`,
-'Files':()=>`<div class="section"><h2>File Manager</h2><div class="notice">Files are not connected to a server yet. A backend must enforce per-server file permissions.</div><div class="row"><span>📁 plugins/</span><span class="tag">Example</span></div><div class="row"><span>📁 world/</span><span class="tag">Example</span></div><div class="row"><span>📁 logs/</span><span class="tag">Example</span></div><div class="row"><span>📄 server.properties</span><span class="tag">Example</span></div><div class="actions" style="margin-top:15px"><button class="btn secondary" onclick="alert('Upload will be enabled after backend integration.')">Upload</button><button class="btn secondary" onclick="alert('Create folder will be enabled after backend integration.')">New folder</button></div></div>`,
-'Console':()=>`<div class="section"><h2>Server Console</h2><div style="background:#020910;border:1px solid #1b3857;border-radius:10px;padding:16px;color:#8be2ae;font:13px ui-monospace,monospace;min-height:180px">VASSU HOSTING DEMO CONSOLE<br><br>[INFO] Waiting for server connection...<br>[INFO] No live server connected.</div><p class="muted">Commands will only be sent after secure backend authentication.</p><input placeholder="Enter server command" disabled> <button class="btn" disabled>Send</button></div>`,
-'Modes':()=>`<div class="section"><h2>Server software</h2><p class="muted">Choose software when creating a server.</p><div class="row">Paper <span class="tag">Planned</span></div><div class="row">Purpur <span class="tag">Planned</span></div><div class="row">Spigot <span class="tag">Planned</span></div><div class="row">Vanilla <span class="tag">Planned</span></div></div><div class="section"><h2>Default game mode</h2><select><option>Survival</option><option>Creative</option><option>Adventure</option><option>Spectator</option></select></div>`,
-'Backups':()=>`<div class="section"><h2>Backup Manager</h2><div class="notice">No server is connected. Backups require secure storage and restore safeguards.</div><div class="actions" style="margin-top:15px"><button class="btn" onclick="alert('Backup creation requires a connected server and storage.')">Create backup</button><button class="btn secondary" disabled>Restore</button></div></div>`,
-'Plugins':()=>`<div class="section"><h2>Plugin Marketplace</h2><p class="muted">Plugin search and installation will be enabled after server API integration.</p><input placeholder="Search plugins..." disabled></div>`,
-'Players':()=>`<div class="section"><h2>Player Management</h2><div class="row">Online players <b>0</b></div><div class="row">Whitelist <span class="tag">Not connected</span></div><div class="row">Operators / OP <span class="tag">Not connected</span></div><div class="row">Bans <span class="tag">Not connected</span></div><p class="muted">Player actions require server permissions and audit logs.</p></div>`,
-'Sub Users':()=>`<div class="section"><h2>Sub Users</h2><p class="muted">Invite trusted team members and assign limited permissions after account authentication is implemented.</p><button class="btn" disabled>＋ Add sub user</button></div>`,
-'Settings':()=>`<div class="section"><h2>Settings</h2><div class="row">Account <span class="tag">Demo</span></div><div class="row">Security <span class="tag">Backend required</span></div><div class="row">Resource limits <span class="tag">Admin controlled</span></div></div>`
+const authView=document.getElementById('authView');
+const appView=document.getElementById('appView');
+const loginTab=document.getElementById('loginTab');
+const signupTab=document.getElementById('signupTab');
+const nameInput=document.getElementById('fullName');
+const nameLabel=document.getElementById('nameLabel');
+const authForm=document.getElementById('authForm');
+const authMessage=document.getElementById('authMessage');
+let mode='login';
+let currentUser=null;
+
+function setMode(next){
+  mode=next;
+  loginTab.classList.toggle('active',mode==='login');
+  signupTab.classList.toggle('active',mode==='signup');
+  nameInput.classList.toggle('hidden',mode!=='signup');
+  nameLabel.classList.toggle('hidden',mode!=='signup');
+  nameInput.required=mode==='signup';
+  document.getElementById('submitAuth').textContent=mode==='login'?'Login':'Create account';
+  document.getElementById('password').autocomplete=mode==='login'?'current-password':'new-password';
+  authMessage.textContent='';
+}
+loginTab.addEventListener('click',()=>setMode('login'));
+signupTab.addEventListener('click',()=>setMode('signup'));
+
+authForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const name=nameInput.value.trim();
+  if(password.length<6){authMessage.textContent='Password must be at least 6 characters.';return;}
+  if(mode==='signup'&&!name){authMessage.textContent='Please enter your name.';return;}
+  // Preview only: never save or transmit passwords. This does not create a real account.
+  currentUser={name:mode==='signup'?name:(email.split('@')[0]||'Player'),email};
+  sessionStorage.setItem('vassuPreviewUser',JSON.stringify(currentUser));
+  showApp();
+});
+
+function showApp(){
+  if(!currentUser)return;
+  authView.classList.add('hidden');appView.classList.remove('hidden');
+  document.getElementById('profileName').textContent=currentUser.name;
+  document.getElementById('avatar').textContent=currentUser.name.charAt(0).toUpperCase();
+  renderPage('Overview');
+}
+function logout(){
+  sessionStorage.removeItem('vassuPreviewUser');currentUser=null;
+  appView.classList.add('hidden');authView.classList.remove('hidden');
+  authForm.reset();setMode('login');
+}
+document.getElementById('logoutBtn').addEventListener('click',logout);
+document.getElementById('menuBtn').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('open'));
+
+const descriptions={
+  'My Servers':'Your server list will appear here after a real hosting node is connected.',
+  'Files':'File manager preview. Server files are not available until a server backend is connected.',
+  'Console':'Console preview. Live server commands are not connected.',
+  'Software':'Choose server software and game modes here in a future update.',
+  'Backups':'Backup management will be available after server storage is connected.',
+  'Plugins':'Plugin marketplace preview. Plugin installation is not connected.',
+  'Players':'Player management tools will appear when a server is linked.',
+  'Sub Users':'Sub-user permissions will be available after backend accounts are connected.',
+  'Settings':'Account and panel settings preview.'
 };
-function go(page){document.getElementById('page-title').textContent=page;content.innerHTML=pages[page]();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-go('Dashboard');
+function renderPage(page){
+  document.getElementById('pageTitle').textContent=page;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  const content=document.getElementById('pageContent');
+  if(page==='Overview'){
+    content.innerHTML=`<div class="welcome-card"><div><p class="eyebrow">VASSU HOSTING</p><h1>Manage your Minecraft world.</h1><p class="muted">Your hosting control panel starts here.</p></div><div class="cube">◆</div></div><div class="stats"><article class="stat-card"><span>MY SERVERS</span><strong>0</strong><small>No servers created</small></article><article class="stat-card"><span>RAM ALLOCATION</span><strong>0 GB</strong><small>Demo panel</small></article><article class="stat-card"><span>ACCOUNT STATUS</span><strong class="online-text">Active</strong><small>Preview account</small></article></div><div class="section-head"><div><h3>My Servers</h3><p class="muted">Your Minecraft servers will appear here.</p></div><button class="primary" data-action="create">+ Create server</button></div><div class="empty-state"><div class="empty-icon">▣</div><h3>No servers yet</h3><p class="muted">Server provisioning is not connected in this preview.</p><button class="outline" data-action="create">Create your first server</button></div><div class="notice">Demo panel only · No Minecraft server is running or being created yet.</div>`;
+  }else{
+    content.innerHTML=`<div class="page-panel"><p class="eyebrow">VASSU HOSTING / ${page.toUpperCase()}</p><h3>${page}</h3><p>${descriptions[page]||'This section is part of the panel preview.'}</p><div class="notice">This feature needs a secure backend and a connected Minecraft server node.</div></div>`;
+  }
+  content.querySelectorAll('[data-action="create"]').forEach(b=>b.addEventListener('click',()=>alert('Server creation is not connected yet. This is the front-end preview.')));
+  document.querySelector('.sidebar').classList.remove('open');
+}
+document.getElementById('sideNav').addEventListener('click',e=>{
+  const button=e.target.closest('[data-page]');
+  if(button)renderPage(button.dataset.page);
+});
+setMode('login');
